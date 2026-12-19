@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Coruña — GTA VI Edition (3D Open World)</title>
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-card">
+      <div class="gta-badge">FASE 1 · NÚCLEO HISTÓRICO &amp; FACHADA ATLÁNTICA</div>
+      <h1>A CORUÑA</h1>
+      <p class="subtitle">CIUDAD DE CRISTAL · OPEN WORLD 3D</p>
+      <div class="progress-bar"><div id="loading-progress"></div></div>
+      <p id="loading-status">Cargando cartografía real de OpenStreetMap...</p>
+    </div>
+  </div>
+
+  <!-- Top-Right: GTA-VI Style Location & Time -->
+  <div id="hud-top-right" class="hud-panel">
+    <div class="location-tag">
+      <span id="hud-barrio">PESCADERÍA · LA MARINA</span>
+      <span id="hud-street">Praza de María Pita</span>
+    </div>
+    <div class="stats-row">
+      <span id="hud-mode-badge" class="pill pill-accent">COCHE</span>
+      <span id="hud-speed">0 km/h</span>
+      <span id="hud-fps">-- FPS</span>
+    </div>
+  </div>
+
+  <!-- Top-Left: Phase & Time Controls -->
+  <div id="hud-top-left" class="hud-panel">
+    <div class="panel-title">A CORUÑA · FASE 1 + 2 + 3</div>
+    <div class="control-group">
+      <label>HORA / ATMÓSFERA</label>
+      <div class="btn-row" id="time-buttons">
+        <button data-time="dawn">Amanecer</button>
+        <button data-time="noon">Mediodía</button>
+        <button data-time="sunset" class="active">Atardecer VI</button>
+        <button data-time="night">Noche</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>MODO DE EXPLORACIÓN (V)</label>
+      <div class="btn-row" id="mode-buttons">
+        <button data-mode="car" class="active">Conducir</button>
+        <button data-mode="walk">A Pie</button>
+        <button data-mode="drone">Dron Libre</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>LUGARES EMBLEMÁTICOS (T)</label>
+      <select id="teleport-select">
+        <option value="maria-pita">Plaza de María Pita</option>
+        <option value="puerta-real">Puerta Real</option>
+        <option value="la-marina">Galerías de La Marina</option>
+        <option value="autoridad-portuaria">Autoridad Portuaria</option>
+        <option value="teatro-rosalia">Teatro Rosalía de Castro</option>
+        <option value="teatro-colon">Teatro Colón</option>
+        <option value="casa-paredes">Casa Paredes (Cantones)</option>
+        <option value="palexco">PALEXCO (Muelle)</option>
+        <option value="cantones-village">Centro de Ocio (Cantones Village)</option>
+        <option value="club-nautico">Real Club Náutico</option>
+        <option value="control-maritimo">Torre de Control Marítimo</option>
+        <option value="correos">Edificio de Correos (Marina)</option>
+        <option value="subdelegacion">Subdelegación del Gobierno</option>
+        <option value="cuartel-atocha">Cuartel de Atocha (Militar)</option>
+        <option value="maestranza">Edificio de La Maestranza</option>
+        <option value="museo-militar">Museo Histórico Militar</option>
+        <option value="hospital-militar">Hospital Militar (Abente y Lago)</option>
+        <option value="hotel-finisterre">Hotel Finisterre &amp; La Solana</option>
+        <option value="san-anton">Castillo de San Antón</option>
+        <option value="obelisco">Obelisco &amp; Cantones</option>
+        <option value="riazor-playa">Playa de Riazor &amp; Paseo</option>
+        <option value="orzan-coraza">Playa del Orzán &amp; Coraza</option>
+        <option value="matadero-playa">Playa del Matadero</option>
+        <option value="as-lapas">Playa de As Lapas</option>
+        <option value="estadio-riazor">Estadio de Riazor</option>
+        <option value="domus">Domus (Casa del Hombre)</option>
+        <option value="millennium">Obelisco Millennium</option>
+        <option value="torre-hercules">Torre de Hércules</option>
+        <option value="campos-torre">Campos de la Torre &amp; Golf</option>
+        <option value="prision-provincial">Antigua Prisión Provincial</option>
+        <option value="punta-herminia">Punta Herminia (Caracola)</option>
+        <option value="calasanz">Colegio Calasanz (Escolapios)</option>
+        <option value="santa-maria-mar">Colegio Santa María del Mar</option>
+        <option value="aquarium">Aquarium Finisterrae</option>
+        <option value="monte-alto">Monte Alto</option>
+        <option value="san-amaro">Adormideras &amp; San Amaro</option>
+        <option value="san-pedro">Monte de San Pedro</option>
+        <option value="los-rosales">Los Rosales</option>
+        <option value="santa-margarita">Casa de las Ciencias (Sta. Margarita)</option>
+        <option value="plaza-lugo">Mercado de Plaza de Lugo</option>
+        <option value="cuatro-caminos">Cuatro Caminos / El Corte Inglés</option>
+        <option value="cc-rosales">C.C. Los Rosales</option>
+        <option value="san-cristobal">Estación de San Cristóbal</option>
+        <option value="santa-maria">Colegiata de Santa María</option>
+        <option value="santiago">Iglesia de Santiago</option>
+        <option value="san-jorge">Iglesia de San Jorge</option>
+        <option value="san-agustin">Mercado de San Agustín</option>
+        <option value="santo-domingo">Convento de Santo Domingo</option>
+        <option value="san-carlos">Jardín de San Carlos</option>
+        <option value="azcarraga">Plaza de Azcárraga</option>
+      </select>
+    </div>
+    <div class="phase-roadmap">
+      <span class="dot active"></span> Fase 1: María Pita · Marina · Ciudad Vieja · Ensanche · Riazor
+      <br />
+      <span class="dot active"></span> Fase 2: Monte Alto · Torre de Hércules · Aquarium · Adormideras
+      <br />
+      <span class="dot active"></span> Fase 3: San Pedro · Los Rosales · Sta. Margarita · Os Mallos · Oza
+    </div>
+  </div>
+
+  <!-- Bottom-Left: GTA-VI Minimap -->
+  <div id="minimap-wrapper">
+    <canvas id="minimap-canvas" width="220" height="220"></canvas>
+    <div class="minimap-ring"></div>
+    <div class="minimap-label">N</div>
+  </div>
+
+  <!-- Bottom-Right: Controls Hint -->
+  <div id="hud-bottom-right" class="hud-panel compact">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover / Conducir &nbsp;|&nbsp; <kbd>Espacio</kbd> Freno / Subir</div>
+    <div><kbd>Shift</kbd> Turbo / Correr &nbsp;|&nbsp; <kbd>V</kbd> Cambiar Modo &nbsp;|&nbsp; <kbd>Ratón</kbd> Cámara</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
